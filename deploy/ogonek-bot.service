@@ -1,0 +1,17 @@
+[Unit]
+Description=Ogonek club Telegram bot (@ogonek_club_bot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ogonek
+Group=ogonek
+WorkingDirectory=/opt/ogonek-bot
+ExecStart=/usr/bin/env node src/index.js
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

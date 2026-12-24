@@ -1,0 +1,20 @@
+{
+  "name": "women-club-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "grammy": "^1.48.0",
+    "node-cron": "^4.6.1",
+    "undici": "^8.14.1"
+  }
+}

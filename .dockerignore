@@ -1,0 +1,9 @@
+node_modules
+.env
+bot.env
+data
+club.db
+club.db-*
+deploy-out
+*.log
+.git

@@ -20,11 +20,15 @@ export function normalizeReminderInput(input) {
   let weekdays = '1234567';
 
   if (repeat === 'once') {
-    day = /^\d{4}-\d{2}-\d{2}$/.test(input.day || '')
-      ? input.day
-      : time <= localTime()
-        ? localDate(1)
-        : localDate(0);
+    const today = localDate(0);
+    const given = /^\d{4}-\d{2}-\d{2}$/.test(input.day || '') ? input.day : null;
+    if (!given) {
+      day = time <= localTime() ? localDate(1) : today;
+    } else if (given < today || (given === today && time <= localTime())) {
+      day = localDate(1);
+    } else {
+      day = given;
+    }
   } else if (typeof input.weekdays === 'string' && /^[1-7]+$/.test(input.weekdays)) {
     weekdays = [...new Set(input.weekdays.split(''))].sort().join('');
   }

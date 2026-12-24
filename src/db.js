@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { localDate } from './util.js';
+import { config } from './config.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = process.env.DATA_DIR;
@@ -113,7 +114,7 @@ export const users = {
     db.prepare('UPDATE users SET status = ? WHERE telegram_id = ?').run(status, id),
   markJoined: (id) =>
     db.prepare("UPDATE users SET status = 'member', joined_at = datetime('now') WHERE telegram_id = ?").run(id),
-  members: () => db.prepare("SELECT * FROM users WHERE status = 'member'").all(),
+  members: () => db.prepare("SELECT * FROM users WHERE status = 'member' OR telegram_id = ?").all(config.adminId),
   findByUsername: (username) => db.prepare('SELECT * FROM users WHERE lower(username) = lower(?)').get(username),
   countByStatus: (status) =>
     db.prepare('SELECT COUNT(*) AS n FROM users WHERE status = ?').get(status).n,
@@ -211,6 +212,13 @@ export const reminders = {
   deactivate: (id) => db.prepare('UPDATE reminders SET active = 0 WHERE id = ?').run(id),
   markSent: (id, day) => db.prepare('UPDATE reminders SET last_sent_day = ? WHERE id = ?').run(day, id),
   dueAt: (time) => db.prepare('SELECT * FROM reminders WHERE active = 1 AND time = ?').all(time),
+  expireOnce: (today, time) =>
+    db
+      .prepare(
+        `UPDATE reminders SET active = 0
+         WHERE active = 1 AND repeat = 'once' AND (day < ? OR (day = ? AND time < ?))`
+      )
+      .run(today, today, time),
 };
 
 export const photos = {

@@ -68,6 +68,8 @@ async function checkReminders(bot) {
   const time = localTime();
   const weekday = String(isoWeekday(today));
 
+  reminders.expireOnce(today, time);
+
   for (const r of reminders.dueAt(time)) {
     if (r.last_sent_day === today) continue;
     if (r.repeat === 'once') {
@@ -77,7 +79,7 @@ async function checkReminders(bot) {
     }
 
     const user = users.get(r.user_id);
-    if (!user || user.status !== 'member') continue;
+    if (!user || (user.status !== 'member' && r.user_id !== config.adminId)) continue;
 
     try {
       await bot.api.sendMessage(r.user_id, `⏰ <b>Напоминание:</b> ${esc(r.text)}`, {

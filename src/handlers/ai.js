@@ -1,6 +1,6 @@
 import { config } from '../config.js';
 import { users, habits, habitStreak, reminders } from '../db.js';
-import { localDate, localTime, isoWeekday } from '../util.js';
+import { localDate, localTime, localDateAfter, isoWeekday } from '../util.js';
 import { aiEnabled, chatCompletion } from '../ai.js';
 import { normalizeReminderInput } from '../reminderText.js';
 import { reminderScheduleLabel } from './reminders.js';
@@ -29,7 +29,12 @@ export function executeActions(userId, actions) {
     if (!a || typeof a !== 'object') continue;
     try {
       if (a.type === 'create_reminder') {
-        const r = normalizeReminderInput(a);
+        const mins = Number(a.in_minutes);
+        const input =
+          Number.isFinite(mins) && mins > 0
+            ? { ...a, time: localTime(mins), day: localDateAfter(mins), repeat: 'once' }
+            : a;
+        const r = normalizeReminderInput(input);
         if (!r) {
           notes.push('⚠️ Не получилось создать напоминание: не поняла время (нужно в формате ЧЧ:ММ).');
           continue;
@@ -105,12 +110,15 @@ function buildSystemPrompt(userId) {
 
 Возможные действия (actions):
 - {"type":"create_reminder","text":"что напомнить","time":"HH:MM","repeat":"once","day":"YYYY-MM-DD"} — одноразовое; day указывай для конкретного дня («завтра», «в пятницу»); если не указан — сегодня или завтра, если время уже прошло.
+- {"type":"create_reminder","text":"...","in_minutes":5} — когда время относительное: «через 5 минут» → in_minutes: 5, «через час» → 60, «через полчаса» → 30, «через 2 часа» → 120. time и day не указывай — их посчитает программа.
 - {"type":"create_reminder","text":"...","time":"HH:MM","repeat":"daily","weekdays":"1234567"} — повторяющееся; weekdays: цифры 1=пн…7=вс, по умолчанию "1234567".
 - {"type":"delete_reminder","id":123}
 - {"type":"list_reminders"}
 - {"type":"add_habit","title":"..."}
 - {"type":"mark_habit","title":"..."}
 - {"type":"list_habits"}
+
+Не добавляй действие, если участница прямо не просит (например, не создавай напоминание на своё предложение «если хочешь» — просто предложи).
 
 Напоминания участницы сейчас: ${rtext}.
 Привычки участницы сейчас: ${htext}.

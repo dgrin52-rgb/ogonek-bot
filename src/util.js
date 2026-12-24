@@ -5,6 +5,11 @@ export function localDate(offsetDays = 0) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: config.timezone }).format(d);
 }
 
+export function localDateAfter(minutes = 0) {
+  const d = new Date(Date.now() + minutes * 60000);
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: config.timezone }).format(d);
+}
+
 export function localTime(offsetMinutes = 0) {
   const d = new Date(Date.now() + offsetMinutes * 60000);
   return new Intl.DateTimeFormat('en-GB', {

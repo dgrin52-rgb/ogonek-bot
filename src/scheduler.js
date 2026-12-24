@@ -63,14 +63,27 @@ async function evening(bot) {
   }
 }
 
+const MAX_LAG_MIN = 10;
+
+function toMin(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+}
+
 async function checkReminders(bot) {
   const today = localDate(0);
   const time = localTime();
+  const nowMin = toMin(time);
   const weekday = String(isoWeekday(today));
 
-  reminders.expireOnce(today, time);
+  for (const r of reminders.activeOnce()) {
+    if (r.day < today || (r.day === today && nowMin - toMin(r.time) > MAX_LAG_MIN)) reminders.deactivate(r.id);
+  }
 
-  for (const r of reminders.dueAt(time)) {
+  for (const r of reminders.dueBy(time)) {
+    // если тик минуты напоминания пропущен (рестарт, задержка) — доставляем с опозданием до MAX_LAG_MIN
+    const lag = nowMin - toMin(r.time);
+    if (lag < 0 || lag > MAX_LAG_MIN) continue;
     if (r.last_sent_day === today) continue;
     if (r.repeat === 'once') {
       if (r.day !== today) continue;

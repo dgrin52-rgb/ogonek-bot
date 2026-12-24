@@ -211,14 +211,8 @@ export const reminders = {
   remove: (id) => db.prepare('DELETE FROM reminders WHERE id = ?').run(id),
   deactivate: (id) => db.prepare('UPDATE reminders SET active = 0 WHERE id = ?').run(id),
   markSent: (id, day) => db.prepare('UPDATE reminders SET last_sent_day = ? WHERE id = ?').run(day, id),
-  dueAt: (time) => db.prepare('SELECT * FROM reminders WHERE active = 1 AND time = ?').all(time),
-  expireOnce: (today, time) =>
-    db
-      .prepare(
-        `UPDATE reminders SET active = 0
-         WHERE active = 1 AND repeat = 'once' AND (day < ? OR (day = ? AND time < ?))`
-      )
-      .run(today, today, time),
+  dueBy: (time) => db.prepare('SELECT * FROM reminders WHERE active = 1 AND time <= ?').all(time),
+  activeOnce: () => db.prepare("SELECT * FROM reminders WHERE active = 1 AND repeat = 'once'").all(),
 };
 
 export const photos = {

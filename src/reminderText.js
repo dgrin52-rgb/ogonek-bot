@@ -23,8 +23,8 @@ export function normalizeReminderInput(input) {
     const today = localDate(0);
     const given = /^\d{4}-\d{2}-\d{2}$/.test(input.day || '') ? input.day : null;
     if (!given) {
-      day = time <= localTime() ? localDate(1) : today;
-    } else if (given < today || (given === today && time <= localTime())) {
+      day = time < localTime() ? localDate(1) : today;
+    } else if (given < today || (given === today && time < localTime())) {
       day = localDate(1);
     } else {
       day = given;
